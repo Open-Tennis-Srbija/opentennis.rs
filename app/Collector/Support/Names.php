@@ -21,6 +21,8 @@ final class Names
     {
         $s = self::stripEmoji($s);
         $s = preg_replace('/^\s*\d{1,3}\s*\.\s*/u', '', $s);
+        // Roman-numeral editions too ("XIII Memorijal ..." -> "Memorijal ..."); only before further words.
+        $s = preg_replace('/^\s*(?=[IVXLC]+\.?\s+\S)(?:X{0,3})(?:IX|IV|V?I{0,3})\.?\s+/ui', '', $s);
         // A year that appears twice ("Wuhan Open 2025 2025", "2025 AUX · NINGBO OPEN 2025") is kept once, at the end.
         if (preg_match_all('/\b((?:19|20)\d\d)\b/u', $s, $years) && count($years[1]) > count(array_unique($years[1]))) {
             foreach (array_unique(array_diff_assoc($years[1], array_unique($years[1]))) as $y) {

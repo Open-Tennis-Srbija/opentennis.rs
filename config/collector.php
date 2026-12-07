@@ -49,11 +49,9 @@ return [
             'https://www.world.tennis/en/tournament-calendar/world-tennis-masters-tour-calendar/',
             'Sajt ne dozvoljava automatsko čitanje.', 'blocked',
             'https://www.world.tennis/en/tournament-calendar/world-tennis-masters-tour-calendar/?categories=All']],
-        [App\Collector\Sources\UnavailableSource::class, ['tenniseurope', 'Tennis Europe', 'https://www.tenniseurope.org/',
-            'Rezultati su na stranicama koje pre prikaza traže saglasnost za kolačiće. Automatsko čitanje još nije uključeno.', 'not_configured']],
         App\Collector\Sources\CourtNomadSource::class,                      // courtnomad.com/en/tournaments
-        [App\Collector\Sources\UnavailableSource::class, ['te_tournamentsoftware', 'Tennis Europe – Tournament Software',
-            'https://te.tournamentsoftware.com/', 'Sajt pre prikaza rezultata traži saglasnost za kolačiće. Automatsko čitanje još nije uključeno.', 'not_configured']],
+        [App\Collector\Sources\TournamentSoftwareSource::class, ['tenniseurope', 'Tennis Europe (juniori)',
+            'https://te.tournamentsoftware.com', '', null, true]],
         [App\Collector\Sources\FederationNewsSource::class, ['tsv', 'Teniski savez Vojvodine – izveštaji sa turnira',
             'https://tsv.org.rs/category/vesti/izvestaji-sa-turnira/', 'https://tsv\.org\.rs/[a-z0-9-]*(?:izvestaj|rezultat)[a-z0-9-]*/']],
         [App\Collector\Sources\FederationNewsSource::class, ['tsis', 'Teniski savez Istočne Srbije',
@@ -74,8 +72,8 @@ return [
             'Rezultati na ovom sajtu ne mogu da se čitaju automatski. Iste mečeve donose TennisLive i Tennis Explorer.', 'not_configured']],
         App\Collector\Sources\TennisExplorerSource::class,                  // tennisexplorer.com
         App\Collector\Sources\TennisLiveSource::class,                      // tennislive.net
-        [App\Collector\Sources\UnavailableSource::class, ['itfmasters', 'ITF Masters – Tournament Software',
-            'https://itfmasters.tournamentsoftware.com/', 'Sajt pre prikaza rezultata traži saglasnost za kolačiće. Automatsko čitanje još nije uključeno.', 'not_configured']],
+        [App\Collector\Sources\TournamentSoftwareSource::class, ['itfmasters', 'ITF Masters (veterani)',
+            'https://itfmasters.tournamentsoftware.com', 'ITF ', 'ITF Masters']],
         [App\Collector\Sources\UnavailableSource::class, ['courthub', 'CourtHub turniri', 'https://courthub.rs/tournaments',
             'Turniri se vide samo u aplikaciji sajta. Automatsko čitanje još nije uključeno.', 'not_configured']],
         App\Collector\Sources\AtpSource::class,                             // atptour.com

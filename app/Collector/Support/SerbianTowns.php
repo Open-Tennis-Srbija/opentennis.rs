@@ -6,7 +6,7 @@ namespace App\Collector\Support;
 final class SerbianTowns
 {
     private const ALIASES = ['belgrade' => 'Beograd', 'n sad' => 'Novi Sad', 'nis' => 'Niš', 'kg' => 'Kragujevac',
-        'ns' => 'Novi Sad', 'bg' => 'Beograd', 'b palanka' => 'Bačka Palanka', 's mitrovica' => 'Sremska Mitrovica',
+        'ns' => 'Novi Sad', 'new belgrade' => 'Beograd', 'novi beograd' => 'Beograd', 'bg' => 'Beograd', 'b palanka' => 'Bačka Palanka', 's mitrovica' => 'Sremska Mitrovica',
         'sapca' => 'Šabac', 'uzica' => 'Užice', 'novog sada' => 'Novi Sad', 'nisa' => 'Niš'];
 
     /** Short town names that are also ordinary words or club names; only accepted on their own, never inside a longer text. */
