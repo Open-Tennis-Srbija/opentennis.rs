@@ -63,3 +63,12 @@ TXT;
         'a' => ['Mihajlo Radovanović'], 'b' => ['Nikola Torbica'], 'winnerIsA' => true, 'score' => '6-1']);
     expect($rows[1])->toMatchArray(['a' => ['Mihajlo Dardić'], 'b' => ['Aleksej Petrov'], 'winnerIsA' => false, 'score' => '3-6']);
 });
+
+test('OCR scores with lost spaces are read only when there is one valid reading', function () {
+    expect(Score::parseOcr('6:06:1'))->toBe([[6, 0], [6, 1]])
+        ->and(Score::parseOcr('4:66:110:8'))->toBe([[4, 6], [6, 1], [10, 8]])
+        ->and(Score::parseOcr('6:4 7:5'))->toBe([[6, 4], [7, 5]])
+        ->and(Score::parseOcr('3:6 7:6 10:8'))->toBe([[3, 6], [7, 6], [10, 8]])
+        ->and(Score::parseOcr(':36:3'))->toBeNull()
+        ->and(Score::parseOcr('WO'))->toBeNull();
+});

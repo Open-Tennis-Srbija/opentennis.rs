@@ -83,4 +83,56 @@ final class Score
         }
         return true;
     }
+
+    /**
+     * Score text read by OCR, where the spaces between sets can be lost: "6:06:1" = 6:0 6:1,
+     * "4:66:110:8" = 4:6 6:1 10:8. Every way of splitting the digits is tried; the result is used only
+     * when exactly one reading is a finished tennis score (see isComplete). Otherwise null.
+     *
+     * @return array<array{0:int,1:int}>|null
+     */
+    public static function parseOcr(string $text): ?array
+    {
+        $t = preg_replace('/[^0-9:]/', '', str_replace([';', '.'], ':', $text));
+        if ($t === '' || substr_count($t, ':') < 1 || substr_count($t, ':') > 3) {
+            return null;
+        }
+        $parts = explode(':', $t);
+        $readings = [];
+        self::splitParts($parts, 1, [(string) $parts[0]], $readings);
+        $valid = [];
+        foreach ($readings as $r) {
+            if (count($r) % 2 !== 0) {
+                continue;
+            }
+            $sets = [];
+            for ($i = 0; $i < count($r); $i += 2) {
+                if ($r[$i] === '' || $r[$i + 1] === '' || strlen($r[$i]) > 2 || strlen($r[$i + 1]) > 2) {
+                    continue 2;
+                }
+                $sets[] = [(int) $r[$i], (int) $r[$i + 1]];
+            }
+            if (count($sets) >= 1 && count($sets) <= 3 && self::isComplete($sets)) {
+                $valid[json_encode($sets)] = $sets;
+            }
+        }
+        return count($valid) === 1 ? array_values($valid)[0] : null;
+    }
+
+    /** Each middle part "06" is the end of one set and the start of the next: try every split. */
+    private static function splitParts(array $parts, int $i, array $acc, array &$out): void
+    {
+        if ($i === count($parts) - 1) {
+            $out[] = [...$acc, $parts[$i]];
+            return;
+        }
+        $p = $parts[$i];
+        if ($i === 0) {
+            self::splitParts($parts, 1, $acc, $out);
+            return;
+        }
+        for ($k = 1; $k < strlen($p); $k++) {
+            self::splitParts($parts, $i + 1, [...$acc, substr($p, 0, $k), substr($p, $k)], $out);
+        }
+    }
 }

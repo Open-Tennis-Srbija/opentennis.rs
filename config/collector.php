@@ -40,6 +40,12 @@ return [
         // 'Topspin' => '',
     ],
 
+    // Reading draws published as pictures (Teniski savez Beograda): tesseract with the Serbian Latin
+    // language. Leave tessdata empty to use the system's language files (tesseract-ocr-srp-latn).
+    'ocr' => [
+        'tessdata' => env('COLLECTOR_TESSDATA'),
+    ],
+
     // One entry per website. A class name, or [class, constructor arguments].
     // Remove a line to switch a site off.
     'sources' => [
