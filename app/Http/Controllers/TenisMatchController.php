@@ -80,6 +80,16 @@ class TenisMatchController extends Controller
             return redirect('/');
         }
 
+        // The exact address the site itself generates for this match is always valid. This also covers
+        // players whose address has more than two parts (e.g. "alex-de-minaur"), which the checks below reject.
+        if ($uri === self::generateMatchUri($matchNumber)) {
+            return Inertia::render('matches/Match', [
+                'match_number' => $matchNumber,
+                'match' => self::getMatchNumberApi($matchNumber),
+                'seo' => \App\Helpers\SEOHelper::generateMatchSEO($match),
+            ]);
+        }
+
         $winnersCount = $match->winners()->count();
         $losersCount = $match->losers()->count();
 
@@ -92,6 +102,18 @@ class TenisMatchController extends Controller
         }
         
          return redirect('/');
+    }
+
+    /**
+     * Permanent link to a match by its database id. Match addresses contain the match number, which
+     * changes when an older match is added, so emails link here and get redirected to the current address.
+     */
+    public function redirectToMatchById($id) {
+        $match = TennisMatch::find($id);
+        if (!$match || !$match->number) {
+            return redirect('/mecevi');
+        }
+        return redirect('/mec/' . self::generateMatchUri($match->number));
     }
 
     private function validateAndRenderMatch($match, $parts, $matchNumber, $type) {

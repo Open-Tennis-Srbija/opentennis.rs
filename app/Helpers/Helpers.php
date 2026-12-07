@@ -116,7 +116,8 @@ Class Helpers{
             $cache['maxRank'] = Player::all()->count();
         }
         else{
-            $rank = Player::where('points','<',$point_gain)->first()->rank;
+            // A 0-point match (e.g. an old one) finds no player below it; fall back to the player's own rank.
+            $rank = Player::where('points','<',$point_gain)->first()?->rank ?? $player->rank;
             $cache = [
                 'points' => [[
                     'points' => $point_gain,

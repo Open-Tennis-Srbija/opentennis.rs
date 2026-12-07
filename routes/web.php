@@ -28,6 +28,7 @@ Route::get('/api/players', [PlayerController::class, 'getPlayersApi']);
 
 Route::get('/mecevi', [StaticController::class, 'matches'])->name('matches');
 Route::get('/mec/{uri}', [TenisMatchController::class, 'getMatchByUri'])->name('match');
+Route::get('/mec-id/{id}', [TenisMatchController::class, 'redirectToMatchById'])->whereNumber('id')->name('match.byId');
 Route::get('/get-matches', [TenisMatchController::class, 'getMatches']);
 Route::get('/api/matches', [TenisMatchController::class, 'getMatchesApi']);
 Route::get('/api/match/{number}', [TenisMatchController::class, 'getMatchNumberApi']);
