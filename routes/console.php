@@ -9,9 +9,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 
-// Collect matches with Serbian players from external sites and email volonteri@opentennis.rs.
+// Every night at midnight Belgrade time: collect matches with Serbian players from external sites
+// and email volonteri@opentennis.rs. Each run looks back COLLECTOR_LOOKBACK_DAYS (14), so results
+// published late are still picked up; matches already imported are skipped.
 // (The four app:update-* commands that used to be scheduled here were deleted in b4704a5.)
 Schedule::command('collector:run')
-    ->dailyAt('07:00')
+    ->dailyAt('00:00')
     ->timezone('Europe/Belgrade')
     ->withoutOverlapping(180);
