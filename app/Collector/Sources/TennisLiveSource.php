@@ -72,8 +72,8 @@ final class TennisLiveSource implements Source
 
             preg_match_all('#<tbody class="tl-lt-entry"[^>]*data-reconcile-key="([^"]+)"[^>]*>(.*?)</tbody>#s', $table, $entries, PREG_SET_ORDER);
             foreach ($entries as [, $key, $entry]) {
-                // Only matches that contain a Serbian flag are worth parsing.
-                if (! str_contains($entry, 'flags/circle/serbia.png')) {
+                // Only matches played in Serbia or with a Serbian flag are worth parsing.
+                if (! $event->inSerbia && ! str_contains($entry, 'flags/circle/serbia.png')) {
                     if (str_contains($entry, '>Finished')) {
                         $result->skippedNotSerbian++;
                     }

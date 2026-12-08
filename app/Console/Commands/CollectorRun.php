@@ -38,7 +38,7 @@ class CollectorRun extends Command
 
         $t = $res['report']->totals();
         $this->newLine();
-        $this->info(sprintf('Run #%d: %d matches, %d tournaments/leagues, %d courts, %d players %s; %d duplicates; %d without a Serbian player.',
+        $this->info(sprintf('Run #%d: %d matches, %d tournaments/leagues, %d courts, %d players %s; %d duplicates; %d outside Serbia without a Serbian player.',
             $res['run'], $t['matches'], $t['events'], $t['courts'], $t['players'], $dry ? 'would be added' : 'added',
             $t['duplicates'], $t['not_serbian']));
         $this->line($res['notified'] ? 'Summary email sent.' : 'No email sent.');

@@ -63,7 +63,7 @@ final class Collector
             }
 
             $s = $report->sources[$source->key()];
-            $out(sprintf('   %s: %d found, %d added, %d duplicates, %d without a Serbian player%s',
+            $out(sprintf('   %s: %d found, %d added, %d duplicates, %d outside Serbia without a Serbian player%s',
                 $s['status'], $s['found'], count($s['matches']), $s['duplicates'], $s['not_serbian'],
                 $s['message'] ? ' – ' . $s['message'] : ''));
         }

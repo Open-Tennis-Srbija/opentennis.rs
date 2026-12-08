@@ -11,7 +11,7 @@
     Dodato: <b>{{ $totals['matches'] }}</b> mečeva, <b>{{ $totals['events'] }}</b> turnira/liga,
     <b>{{ $totals['courts'] }}</b> terena, <b>{{ $totals['players'] }}</b> novih igrača.<br>
     Preskočeno kao duplikat: {{ $totals['duplicates'] }}.
-    Preskočeno jer nijedan igrač nije iz Srbije: {{ $totals['not_serbian'] }}.
+    Preskočeno jer je meč igran van Srbije i nijedan igrač nije iz Srbije: {{ $totals['not_serbian'] }}.
 </p>
 
 <h3>Šta je dodato i odakle</h3>
@@ -19,7 +19,7 @@
     <h4 style="margin-bottom:4px"><a href="{{ $s['url'] }}">{{ $s['label'] }}</a></h4>
     <p style="margin-top:0;color:#555">
         {{ count($s['matches']) }} mečeva, {{ count($s['events']) }} turnira/liga, {{ count($s['courts']) }} terena,
-        {{ count($s['players']) }} igrača · duplikata: {{ $s['duplicates'] }} · bez igrača iz Srbije: {{ $s['not_serbian'] }}
+        {{ count($s['players']) }} igrača · duplikata: {{ $s['duplicates'] }} · van Srbije bez igrača iz Srbije: {{ $s['not_serbian'] }}
     </p>
 
     @if($s['events'])
@@ -89,9 +89,9 @@
                 @if($s['found'] === 0 && $s['not_serbian'] === 0)
                     nema rezultata
                 @elseif($s['found'] === 0)
-                    nema mečeva sa igračima iz Srbije (pregledano i preskočeno: {{ $s['not_serbian'] }})
+                    nema mečeva u Srbiji ni sa igračima iz Srbije (pregledano i preskočeno: {{ $s['not_serbian'] }})
                 @else
-                    nađeno {{ $s['found'] }}, sve već postoji (duplikata: {{ $s['duplicates'] }}, bez igrača iz Srbije: {{ $s['not_serbian'] }})
+                    nađeno {{ $s['found'] }}, sve već postoji (duplikata: {{ $s['duplicates'] }}, van Srbije bez igrača iz Srbije: {{ $s['not_serbian'] }})
                 @endif
                 @if($s['notes']) <br><small>{{ implode(' ', $s['notes']) }}</small>@endif
             </li>

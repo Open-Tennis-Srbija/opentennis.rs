@@ -123,7 +123,7 @@ final class AtpSource implements Source
             }
             preg_match_all('#<div class="match">(.*?)<div class="match-notes">([^<]*)</div>#s', $day, $matches, PREG_SET_ORDER);
             foreach ($matches as [, $body, $notes]) {
-                if (! str_contains($body, 'flag-srb')) {
+                if (! $event->inSerbia && ! str_contains($body, 'flag-srb')) {
                     $result->skippedNotSerbian++;
                     continue;
                 }
