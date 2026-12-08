@@ -68,6 +68,14 @@ final class Collector
                 $s['message'] ? ' – ' . $s['message'] : ''));
         }
 
+        // Safety net: match numbers must follow the date (newest = highest), whatever happened meanwhile.
+        if (! $dryRun && $report->totals()['matches'] > 0) {
+            $fixed = \App\Collector\Support\MatchNumbers::renumber()['changed'];
+            if ($fixed) {
+                $out("Match numbers put back in date order: {$fixed} changed.");
+            }
+        }
+
         if ($importer->deferRanks && ! $dryRun && $report->totals()['matches'] > 0) {
             $out('Recalculating player ranks…');
             \Helpers::UpdateRanks();

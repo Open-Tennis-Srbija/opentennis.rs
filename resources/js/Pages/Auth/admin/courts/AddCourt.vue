@@ -102,7 +102,7 @@ const handleInputs = (event,isDate = false) => {
          
           <div class="form-group" @focusin="prepareTemp()" @focusout="handleTemp('loser')">
             <label for="winner-fname" class="input-label">
-              Opština (ili inostranstvo na dnu) <span class="required">*</span>
+              Opština / država <span class="required">*</span>
             </label>
             <Dropdown
               label="name"

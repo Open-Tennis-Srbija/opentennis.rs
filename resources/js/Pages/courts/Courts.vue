@@ -32,8 +32,8 @@ const sortOptions = [
     { id: 'name_desc', name: 'teren Ž-A', key: 'name', dir: 'desc' },
     { id: 'player_number_desc', name: 'teniseri ▼', key: 'player_number', dir: 'desc' },
     { id: 'player_number_asc', name: 'teniseri ▲', key: 'player_number', dir: 'asc' },
-    { id: 'county_asc', name: 'opština A-Ž', key: 'county', dir: 'asc' },
-    { id: 'county_desc', name: 'opština Ž-A', key: 'county', dir: 'desc' },
+    { id: 'county_asc', name: 'opština / država A-Ž', key: 'county', dir: 'asc' },
+    { id: 'county_desc', name: 'opština / država Ž-A', key: 'county', dir: 'desc' },
 ];
 
 const selectedSort = ref({ ...sortOptions[0] });
@@ -125,7 +125,7 @@ const courtsText = computed(() => {
           <div class="total-matches prices-header">cene RSD<span class="prices-sub">(početak / kraj / vikend)</span></div>
           <div class="total-matches">mečevi</div>
           <div class="total-matches">teniseri</div>
-          <div class="total-matches">opština</div>
+          <div class="total-matches">opština / država</div>
         </div>
         <div v-for="n in 8" :key="`desktop-skeleton-${n}`" class="ranking-entry skeleton" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}">
           <div class="name helvetica">
@@ -183,11 +183,11 @@ const courtsText = computed(() => {
     <div v-else>
       <div id="desktop">
       <div class="rankings-header" :style="{ top: 200 - topOffset + 'px' }">
-        <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')">teren</div>
+        <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">teren</span></div>
         <div class="total-matches sortable prices-header" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="prices-label">cene RSD</span><span class="prices-sub">(početak / kraj / vikend)</span></div>
-        <div class="total-matches sortable" :class="{ active: sortKey === 'matches_number', asc: sortKey === 'matches_number' && sortDir === 'asc' }" @click="toggleSort('matches_number')">mečevi</div>
-        <div class="total-matches sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')">teniseri</div>
-        <div class="total-matches sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')">opština</div>
+        <div class="total-matches sortable" :class="{ active: sortKey === 'matches_number', asc: sortKey === 'matches_number' && sortDir === 'asc' }" @click="toggleSort('matches_number')"><span class="sort-label">mečevi</span></div>
+        <div class="total-matches sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')"><span class="sort-label">teniseri</span></div>
+        <div class="total-matches sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
       </div>
       <div class="ranking-entry" v-for="(court, index) in courts" :key="court.id" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}">
                 <Link prefetch="false" class="edit-btn" v-if="$page.props.auth.user" :href="`/izmeni-teren/${court.id}`"><EditBtn/></Link>
@@ -380,6 +380,9 @@ const courtsText = computed(() => {
     .prices-label { grid-area: 1 / 2; justify-self: center; }
     &::after { grid-area: 1 / 3; justify-self: start; }
     .prices-sub { grid-area: 2 / 1 / 3 / 4; justify-self: center; }
+    /* The gray subtitle takes the label's color when active (red) or hovered (blue) */
+    &.active .prices-sub,
+    &:hover .prices-sub { color: inherit; }
 }
 
 .prices-sub {
@@ -401,6 +404,13 @@ const courtsText = computed(() => {
 .sortable {
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    /* Only the label and its arrow are clickable, not the empty space of the column */
+    pointer-events: none;
+    > *,
+    &::after {
+        pointer-events: auto;
+    }
     &::before {
         content: '▼';
         font-size: 10px;
@@ -416,9 +426,6 @@ const courtsText = computed(() => {
     &.name::before {
         content: none;
     }
-    &:hover {
-        color: #00aeef;
-    }
     &.active {
         color: #ec008c;
         &::after {
@@ -428,6 +435,10 @@ const courtsText = computed(() => {
         &.asc::after {
             content: '▲';
         }
+    }
+    /* After .active, so hovering the active header turns it blue too */
+    &:hover {
+        color: #00aeef;
     }
 }
 

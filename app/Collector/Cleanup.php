@@ -44,13 +44,8 @@ final class Cleanup
                 $counts['matches']++;
             }
 
-            // Close the gaps in the match numbers, keeping the existing order.
-            $n = 0;
-            foreach (TennisMatch::orderBy('number')->orderBy('id')->get(['id', 'number']) as $m) {
-                if ((int) $m->number !== ++$n) {
-                    TennisMatch::where('id', $m->id)->update(['number' => $n]);
-                }
-            }
+            // Close the gaps in the match numbers, keeping them in date order.
+            \App\Collector\Support\MatchNumbers::renumber();
 
             foreach ($scope(Player::query())->get() as $p) {
                 if (! $p->matches()->exists()) {

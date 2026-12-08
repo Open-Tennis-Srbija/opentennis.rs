@@ -228,12 +228,12 @@ const selectMobileSort = (key) => {
     <div v-else>
       <div id="desktop">
         <div class="rankings-header" :style="{ top: 200 - topOffset + 'px' }">
-          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')">teniser</div>
-          <div class="place sortable" :class="{ active: sortKey === 'category', asc: sortKey === 'category' && sortDir === 'asc' }" @click="toggleSort('category')">kategorija</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'total_matches', asc: sortKey === 'total_matches' && sortDir === 'asc' }" @click="toggleSort('total_matches')">mečevi</div>
-          <div class="wins sortable" :class="{ active: sortKey === 'wins', asc: sortKey === 'wins' && sortDir === 'asc' }" @click="toggleSort('wins')">pobede</div>
-          <div class="loses sortable" :class="{ active: sortKey === 'loses', asc: sortKey === 'loses' && sortDir === 'asc' }" @click="toggleSort('loses')">gubitci</div>
-          <div class="win-precent sortable" :class="{ active: sortKey === 'win_precentage', asc: sortKey === 'win_precentage' && sortDir === 'asc' }" @click="toggleSort('win_precentage')">% pobeda</div>
+          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">teniser</span></div>
+          <div class="place sortable" :class="{ active: sortKey === 'category', asc: sortKey === 'category' && sortDir === 'asc' }" @click="toggleSort('category')"><span class="sort-label">kategorija</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'total_matches', asc: sortKey === 'total_matches' && sortDir === 'asc' }" @click="toggleSort('total_matches')"><span class="sort-label">mečevi</span></div>
+          <div class="wins sortable" :class="{ active: sortKey === 'wins', asc: sortKey === 'wins' && sortDir === 'asc' }" @click="toggleSort('wins')"><span class="sort-label">pobede</span></div>
+          <div class="loses sortable" :class="{ active: sortKey === 'loses', asc: sortKey === 'loses' && sortDir === 'asc' }" @click="toggleSort('loses')"><span class="sort-label">gubitci</span></div>
+          <div class="win-precent sortable" :class="{ active: sortKey === 'win_precentage', asc: sortKey === 'win_precentage' && sortDir === 'asc' }" @click="toggleSort('win_precentage')"><span class="sort-label">% pobeda</span></div>
         </div>
         <div class="ranking-entry" v-for="(player, index) in players" :key="player.uri" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}">
                   <Link prefetch="false" class="edit-btn" v-if="$page.props.auth.user" :href="`/${player.uri}/izmeni/`"><EditBtn/></Link>
@@ -467,6 +467,13 @@ const selectMobileSort = (key) => {
 .sortable {
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    /* Only the label and its arrow are clickable, not the empty space of the column */
+    pointer-events: none;
+    > *,
+    &::after {
+        pointer-events: auto;
+    }
     &::before {
         content: '▼';
         font-size: 10px;
@@ -482,9 +489,6 @@ const selectMobileSort = (key) => {
     &.name::before {
         content: none;
     }
-    &:hover {
-        color: #00aeef;
-    }
     &.active {
         color: #ec008c;
         &::after {
@@ -494,6 +498,10 @@ const selectMobileSort = (key) => {
         &.asc::after {
             content: '▲';
         }
+    }
+    /* After .active, so hovering the active header turns it blue too */
+    &:hover {
+        color: #00aeef;
     }
 }
 

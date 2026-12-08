@@ -34,8 +34,8 @@ const sortOptions = [
     { id: 'date_start_asc', name: 'datum ▲', key: 'date_start', dir: 'asc' },
     { id: 'player_number_desc', name: 'teniseri ▼', key: 'player_number', dir: 'desc' },
     { id: 'player_number_asc', name: 'teniseri ▲', key: 'player_number', dir: 'asc' },
-    { id: 'county_asc', name: 'opština A-Ž', key: 'county', dir: 'asc' },
-    { id: 'county_desc', name: 'opština Ž-A', key: 'county', dir: 'desc' },
+    { id: 'county_asc', name: 'opština / država A-Ž', key: 'county', dir: 'asc' },
+    { id: 'county_desc', name: 'opština / država Ž-A', key: 'county', dir: 'desc' },
 ];
 
 const selectedSort = ref({ ...sortOptions[0] });
@@ -187,7 +187,7 @@ const leaguesText = computed(() => {
           <div class="date-range">početak - kraj</div>
           <div class="total-matches">mečevi</div>
           <div class="loses">teniseri</div>
-          <div class="county-col">opština</div>
+          <div class="county-col">opština / država</div>
         </div>
         <div v-for="n in 8" :key="`desktop-skeleton-${n}`" class="ranking-entry skeleton" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}">
           <div class="name">
@@ -240,12 +240,12 @@ const leaguesText = computed(() => {
     <div v-else>
       <div id="desktop">
         <div class="rankings-header" :style="{ top: 200 - topOffset + 'px' }">
-          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')">lige</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')">cena RSD</div>
-          <div class="date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')">početak - kraj</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')">mečevi</div>
-          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')">teniseri</div>
-          <div class="county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')">opština</div>
+          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">lige</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="sort-label">cena RSD</span></div>
+          <div class="date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')"><span class="sort-label">početak - kraj</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')"><span class="sort-label">mečevi</span></div>
+          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')"><span class="sort-label">teniseri</span></div>
+          <div class="county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
         </div>
         <div class="ranking-entry" v-for="(league, index) in leagues" :key="league.uri + index" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}" >
           <Link prefetch="false" class="edit-btn" v-if="$page.props.auth.user" :href="`/izmeni-ligu/${league.uri}`"><EditBtn/></Link>
@@ -396,6 +396,13 @@ const leaguesText = computed(() => {
 .sortable {
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    /* Only the label and its arrow are clickable, not the empty space of the column */
+    pointer-events: none;
+    > *,
+    &::after {
+        pointer-events: auto;
+    }
     &::before {
         content: '▼';
         font-size: 10px;
@@ -411,9 +418,6 @@ const leaguesText = computed(() => {
     &.name::before {
         content: none;
     }
-    &:hover {
-        color: #00aeef;
-    }
     &.active {
         color: #ec008c;
         &::after {
@@ -423,6 +427,10 @@ const leaguesText = computed(() => {
         &.asc::after {
             content: '▲';
         }
+    }
+    /* After .active, so hovering the active header turns it blue too */
+    &:hover {
+        color: #00aeef;
     }
 }
 

@@ -88,7 +88,7 @@ class LeaguesController extends Controller
             'price' => self::PRICE_RULE,
         ], [
             'name.required' => 'Ime je obavezno.',
-            'county.required' => 'Opština je obavezna.',
+            'county.required' => 'Opština / država je obavezna.',
             'date_begin.required' => 'Datum početka je obavezan.',
             'date_end.required' => 'Datum završetka je obavezan.',
         ] + self::PRICE_MESSAGES);
@@ -148,7 +148,7 @@ class LeaguesController extends Controller
             'price' => self::PRICE_RULE,
         ], [
             'name.required' => 'Ime je obavezno.',
-            'county.required' => 'Opština je obavezna.',
+            'county.required' => 'Opština / država je obavezna.',
             'date_begin.required' => 'Datum početka je obavezan.',
             'date_end.required' => 'Datum završetka je obavezan.',
         ] + self::PRICE_MESSAGES);
@@ -552,7 +552,7 @@ public static function getTournamentsForList(){
             'price' => self::PRICE_RULE,
         ], [
             'name.required' => 'Ime je obavezno.',
-            'county.required' => 'Opština je obavezna.',
+            'county.required' => 'Opština / država je obavezna.',
             'date_begin.required' => 'Datum početka je obavezan.',
             'date_end.required' => 'Datum završetka je obavezan.',
         ] + self::PRICE_MESSAGES);

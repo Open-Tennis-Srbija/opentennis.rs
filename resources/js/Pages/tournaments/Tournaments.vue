@@ -84,7 +84,8 @@ const allLeagues = ref([]); // Store all leagues for filtering
 const series = ref(null);
 const selectedSeries = ref([{ id: null, name: 'Sve serije' }]); // Initialize as array with "Sve serije"
 const counties = ref(null);
-const selectedCounties = ref([{ id: null, name: 'Sve opštine' }]);
+const ALL_COUNTIES = 'Sve opštine / države';
+const selectedCounties = ref([{ id: null, name: ALL_COUNTIES }]);
 const isLoading = ref(true); // Add loading state
 const currentDate = ref(new Date()); // For calendar navigation
 const selectedMonth = ref({ id: '', name: '', month: 0, year: 0 }); // Initialize with empty object
@@ -197,7 +198,7 @@ onMounted(() => {
   // Build county options from regions JSON
   const buildCountyOptions = () => {
     counties.value = [
-      { id: null, name: 'Sve opštine' },
+      { id: null, name: ALL_COUNTIES },
       { id: null, name: 'dropdown-spacer' },
       ...regionsData.data.map(r => r === 'dropdown-spacer' ? { id: null, name: 'dropdown-spacer' } : { id: r, name: r })
     ];
@@ -396,7 +397,7 @@ const filteredLeagues = computed(() => {
   
   // County filter
   if (selectedCounties.value && selectedCounties.value.length > 0) {
-    const hasAllCounties = selectedCounties.value.some(c => c.id === null && c.name === 'Sve opštine');
+    const hasAllCounties = selectedCounties.value.some(c => c.id === null && c.name === ALL_COUNTIES);
     if (!hasAllCounties) {
       const selectedCountyIds = selectedCounties.value.map(c => c.id);
       result = result.filter(league => selectedCountyIds.includes(league.county));
@@ -444,16 +445,16 @@ watch(selectedCounties, (newSelection, oldSelection) => {
   }
   
   if (newSelection && newSelection.length > 0) {
-    const hasAll = newSelection.some(c => c.id === null && c.name === 'Sve opštine');
-    const oldHasAll = oldSelection && oldSelection.some(c => c.id === null && c.name === 'Sve opštine');
+    const hasAll = newSelection.some(c => c.id === null && c.name === ALL_COUNTIES);
+    const oldHasAll = oldSelection && oldSelection.some(c => c.id === null && c.name === ALL_COUNTIES);
     
     if (hasAll && !oldHasAll) {
       isUpdatingCountySelection = true;
-      selectedCounties.value = [{ id: null, name: 'Sve opštine' }];
+      selectedCounties.value = [{ id: null, name: ALL_COUNTIES }];
       nextTick(() => { isUpdatingCountySelection = false; });
     } else if (hasAll && oldHasAll && newSelection.length > 1) {
       isUpdatingCountySelection = true;
-      selectedCounties.value = newSelection.filter(c => !(c.id === null && c.name === 'Sve opštine'));
+      selectedCounties.value = newSelection.filter(c => !(c.id === null && c.name === ALL_COUNTIES));
       nextTick(() => { isUpdatingCountySelection = false; });
     }
   }
@@ -555,12 +556,12 @@ const tournamentsText = computed(() => {
     <div v-if="isLoading" class="skeleton-wrapper">
       <div id="desktop">
         <div class="rankings-header" :style="{ top: 304 - topOffset + 'px' }">
-          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')">turniri</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')">cena RSD</div>
-          <div class="elo date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')">početak - kraj</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')">mečevi</div>
-          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')">teniseri</div>
-          <div class="elo county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')">opština</div>
+          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">turniri</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="sort-label">cena RSD</span></div>
+          <div class="elo date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')"><span class="sort-label">početak - kraj</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')"><span class="sort-label">mečevi</span></div>
+          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')"><span class="sort-label">teniseri</span></div>
+          <div class="elo county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
         </div>
         <div v-for="(n, index) in 8" :key="`desktop-skeleton-${n}`" class="ranking-entry skeleton" :style="{marginTop: index === 0 ? 25 - topOffset/3 + 'px' : '0'}">
           <div class="name">
@@ -604,12 +605,12 @@ const tournamentsText = computed(() => {
       <div id="desktop">
         <div class="rankings-header" :style="{ top: 264 - topOffset + 'px' }">
         <!-- <div class="rankings-header" :style="{top: `${ 50 - topOffset}px`}"> -->
-          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')">turniri</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')">cena RSD</div>
-          <div class="elo date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')">početak - kraj</div>
-          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')">mečevi</div>
-          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')">teniseri</div>
-          <div class="elo county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')">opština</div>
+          <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">turniri</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="sort-label">cena RSD</span></div>
+          <div class="elo date-range sortable" :class="{ active: sortKey === 'date_start', asc: sortKey === 'date_start' && sortDir === 'asc' }" @click="toggleSort('date_start')"><span class="sort-label">početak - kraj</span></div>
+          <div class="total-matches sortable" :class="{ active: sortKey === 'match_number', asc: sortKey === 'match_number' && sortDir === 'asc' }" @click="toggleSort('match_number')"><span class="sort-label">mečevi</span></div>
+          <div class="loses sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')"><span class="sort-label">teniseri</span></div>
+          <div class="elo county-col sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
         </div>
         <div v-if="sortedLeagues.length" class="ranking-entry" v-for="(league, index) in sortedLeagues" :style="{marginTop: index === 0 ? 16 - topOffset/2.4 + 'px' : '0'}" >
           <Link prefetch="false" class="edit-btn" v-if="$page.props.auth.user" :href="`/izmeni-turnir/${league.uri}`"><EditBtn/></Link>
@@ -676,6 +677,13 @@ const tournamentsText = computed(() => {
 .sortable {
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    /* Only the label and its arrow are clickable, not the empty space of the column */
+    pointer-events: none;
+    > *,
+    &::after {
+        pointer-events: auto;
+    }
     &::before {
         content: '▼';
         font-size: 10px;
@@ -691,9 +699,6 @@ const tournamentsText = computed(() => {
     &.name::before {
         content: none;
     }
-    &:hover {
-        color: #00aeef;
-    }
     &.active {
         color: #ec008c;
         &::after {
@@ -703,6 +708,10 @@ const tournamentsText = computed(() => {
         &.asc::after {
             content: '▲';
         }
+    }
+    /* After .active, so hovering the active header turns it blue too */
+    &:hover {
+        color: #00aeef;
     }
 }
 

@@ -338,14 +338,14 @@ const matchesText = computed(() => {
     <div class="matches-wrapper" :class="{'home': isHome, 'mobile-mb-300': isHome}">
         <div id="desktop">
             <div class="matches-header" :class="{'home': isHome}" :style="{ top: isHome ? (140 - topOffset) + 'px' : ''}">
-                <div class="spacer number sortable" :class="{ active: sortKey === 'number', asc: sortKey === 'number' && sortDir === 'asc' }" @click="toggleSort('number')">broj</div>
-                <div class="winner sortable" :class="{ active: sortKey === 'winner', asc: sortKey === 'winner' && sortDir === 'asc' }" @click="toggleSort('winner')">pobednik</div>
-                <div class="loser sortable" :class="{ active: sortKey === 'loser', asc: sortKey === 'loser' && sortDir === 'asc' }" @click="toggleSort('loser')">gubitnik</div>
-                <div class="score sortable" :class="{ active: sortKey === 'set_score', asc: sortKey === 'set_score' && sortDir === 'asc' }" @click="toggleSort('set_score')">rezultat</div>
-                <div class="location sortable" :class="{ active: sortKey === 'league', asc: sortKey === 'league' && sortDir === 'asc' }" @click="toggleSort('league')">liga ili turnir</div>
-                <div class="location sortable" :class="{ active: sortKey === 'court', asc: sortKey === 'court' && sortDir === 'asc' }" @click="toggleSort('court')">teren</div>
-                <div class="location sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')">opština</div>
-                <div class="date sortable" :class="{ active: sortKey === 'date', asc: sortKey === 'date' && sortDir === 'asc' }" @click="toggleSort('date')">datum</div>
+                <div class="spacer number sortable" :class="{ active: sortKey === 'number', asc: sortKey === 'number' && sortDir === 'asc' }" @click="toggleSort('number')"><span class="sort-label">broj</span></div>
+                <div class="winner sortable" :class="{ active: sortKey === 'winner', asc: sortKey === 'winner' && sortDir === 'asc' }" @click="toggleSort('winner')"><span class="sort-label">pobednik</span></div>
+                <div class="loser sortable" :class="{ active: sortKey === 'loser', asc: sortKey === 'loser' && sortDir === 'asc' }" @click="toggleSort('loser')"><span class="sort-label">gubitnik</span></div>
+                <div class="score sortable" :class="{ active: sortKey === 'set_score', asc: sortKey === 'set_score' && sortDir === 'asc' }" @click="toggleSort('set_score')"><span class="sort-label">rezultat</span></div>
+                <div class="location sortable" :class="{ active: sortKey === 'league', asc: sortKey === 'league' && sortDir === 'asc' }" @click="toggleSort('league')"><span class="sort-label">liga ili turnir</span></div>
+                <div class="location sortable" :class="{ active: sortKey === 'court', asc: sortKey === 'court' && sortDir === 'asc' }" @click="toggleSort('court')"><span class="sort-label">teren</span></div>
+                <div class="location sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
+                <div class="date sortable" :class="{ active: sortKey === 'date', asc: sortKey === 'date' && sortDir === 'asc' }" @click="toggleSort('date')"><span class="sort-label">datum</span></div>
             </div>
             <div v-if="props.showMessage">
                 <p v-if="props.showMessage.wins" class="message">
@@ -931,6 +931,13 @@ const matchesText = computed(() => {
 .sortable {
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    /* Only the label and its arrow are clickable, not the empty space of the column */
+    pointer-events: none;
+    > *,
+    &::after {
+        pointer-events: auto;
+    }
     &::before {
         content: '▼';
         font-size: 10px;
@@ -943,9 +950,6 @@ const matchesText = computed(() => {
         margin-left: 4px;
         visibility: hidden;
     }
-    &:hover {
-        color: #00aeef;
-    }
     &.active {
         color: #ec008c;
         &::after {
@@ -955,6 +959,10 @@ const matchesText = computed(() => {
         &.asc::after {
             content: '▲';
         }
+    }
+    /* After .active, so hovering the active header turns it blue too */
+    &:hover {
+        color: #00aeef;
     }
 }
 .winner.sortable::before,

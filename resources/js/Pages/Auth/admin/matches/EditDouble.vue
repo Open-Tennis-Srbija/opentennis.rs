@@ -347,7 +347,7 @@ const handleInputs = (event,isDate = false) => {
           </div>
           <div class="form-group">
             <label for="winner-fname" class="input-label">
-              Opština (ili inostranstvo na dnu) <span class="required">*</span>
+              Opština / država <span class="required">*</span>
             </label>
             <Dropdown
               v-if="opstine.data"
