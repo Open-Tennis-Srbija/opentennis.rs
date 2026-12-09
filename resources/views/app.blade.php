@@ -101,7 +101,7 @@
     data-placeholder="Pitaj OTS AI" 
     data-placeholder-mobile="Pitaj OTS AI" 
     data-button-color="#ec008c" 
-    data-offset-bottom-mobile="50"
+    data-offset-bottom-mobile="0"
     data-button-style="arrow"
     data-lang="sr"
     async></script>

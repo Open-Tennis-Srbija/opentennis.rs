@@ -498,11 +498,11 @@ watch(
 
         </div>
     </div>
-    <div id="os-holder" :style="{ height: 'calc(100vh - ' + 100 - topOffset + 50 + 'px)' }">
+    <div id="os-holder" class="no-mobile-footer" :style="{ height: 'calc(100vh - ' + 100 - topOffset + 50 + 'px)' }">
         <main id="main">
             <slot :scrollPos="scrollPos" />
         </main>
-        <footer class="footer-wrapper">
+        <footer class="footer-wrapper hide-mobile">
             <p class="footer-text">
                 <Link prefetch="false" :href="'/dodaj'">dodaj meč</Link>
                 <Link class="hide-mobile" prefetch="false" :href="'/dodaj-turnir'">dodaj ligu</Link>

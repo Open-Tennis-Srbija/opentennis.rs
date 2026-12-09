@@ -8,6 +8,7 @@ use App\Collector\Data\CollectedPlayer;
 use App\Collector\Support\Countries;
 use App\Collector\Support\Names;
 use App\Collector\Support\SerbianTowns;
+use App\Collector\Support\TournamentNames;
 use App\Http\Controllers\TenisMatchController;
 use App\Models\Court;
 use App\Models\League;
@@ -115,7 +116,8 @@ final class Importer
     /** @return array{0: ?League, 1: bool} the league (null only in dry-run when it would be created) and whether it is new */
     private function resolveEvent(string $source, CollectedEvent $e, ?string $matchDate): array
     {
-        $e = $e->withName(Names::eventName($e->name));
+        $year = $e->dateBegin ? (int) substr($e->dateBegin, 0, 4) : ($matchDate ? (int) substr($matchDate, 0, 4) : null);
+        $e = $e->withName(TournamentNames::canonical($source, $e->name, $e->county, $year ?: null));
         if (isset($this->createdEvents[$e->key()])) {
             return [$this->createdEvents[$e->key()], false];
         }
@@ -148,8 +150,8 @@ final class Importer
         $league->date_begin = $begin;
         $league->date_end = $end;
         $league->type = $e->type === 'league' ? 'league' : 'tournament';
-        if ($e->seriesName) {
-            $league->tournament_series_id = TournamentSeries::where('name', $e->seriesName)->value('id');
+        if ($series = $e->seriesName ?? TournamentNames::series($e->name)) {
+            $league->tournament_series_id = TournamentSeries::where('name', $series)->value('id');
         }
         $this->mark($league, $source);
         $league->save();
@@ -172,7 +174,7 @@ final class Importer
         foreach (League::where('id', '>', 1)->get() as $l) {
             $otherLink = $l->link ? rtrim(strtolower($l->link), '/') : null;
             if ($link && $otherLink === $link) {
-                $candidates[] = [3, $l->matches()->count(), -$l->id, $l];
+                $candidates[] = [3, 1, $l->matches()->count(), -$l->id, $l];
                 continue;
             }
             // Two different pages on the same site are two different tournaments.
@@ -181,20 +183,23 @@ final class Importer
             }
             $near = fn (int $days) => ! $date || ! $l->date_begin || $this->withinDates($l, $date, $days);
             $score = 0;
-            if (Names::key($l->name) === $nameKey && $near(10)) {
+            // Weekly events share a name ("OP Beograda U12 M 2026", "ITF W15 Monastir 2026"): a tournament
+            // must be within a few days; a league runs for months.
+            if (Names::key($l->name) === $nameKey && $near($e->type === 'league' ? 10 : 2)) {
                 $score = 2;
             } elseif ($date && $l->date_begin && $tokens && $near(3) && $this->similarNames($tokens, $this->tokens($l->name), $e->county, $l->county)) {
                 $score = 1;
             }
             if ($score > 0) {
-                $candidates[] = [$score, $l->matches()->count(), -$l->id, $l];
+                $inside = $date && $l->date_begin && $this->withinDates($l, $date, 0) ? 1 : 0; // the week it was played
+                $candidates[] = [$score, $inside, $l->matches()->count(), -$l->id, $l];
             }
         }
         if (! $candidates) {
             return null;
         }
         rsort($candidates);
-        return $candidates[0][3];
+        return $candidates[0][4];
     }
 
     /** Date inside the league's dates, give or take $days. */

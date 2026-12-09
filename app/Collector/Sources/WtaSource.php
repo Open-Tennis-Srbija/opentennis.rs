@@ -10,6 +10,7 @@ use App\Collector\Data\SourceResult;
 use App\Collector\Http\Fetcher;
 use App\Collector\Support\Countries;
 use App\Collector\Support\Names;
+use App\Collector\Support\TournamentNames;
 use App\Collector\Support\Score;
 use Carbon\CarbonImmutable;
 
@@ -93,7 +94,7 @@ final class WtaSource implements Source
         return $result;
     }
 
-    private function tournaments(Fetcher $http, CarbonImmutable $since, CarbonImmutable $today): array
+    public function tournaments(Fetcher $http, CarbonImmutable $since, CarbonImmutable $today): array
     {
         $out = [];
         for ($page = 0; $page < 20; $page++) {
@@ -114,24 +115,15 @@ final class WtaSource implements Source
         return $out;
     }
 
-    /** "WTT W35 - REIMS, FRANCE" -> "W35 Reims 2026"; WTA 125 "COURMAYEUR 125" -> "Courmayeur 125 2026". */
-    private function event(array $t): CollectedEvent
+    /** "WTT W35 - REIMS, FRANCE" -> "ITF W35 Reims 2026"; "Toray Pan Pacific Open - Tokyo, JPN" (WTA 500) -> "WTA 500 Tokyo 2026". */
+    public function event(array $t): CollectedEvent
     {
         $level = $t['tournamentGroup']['level'] ?? '';
-        $title = (string) ($t['title'] ?? '');
-        if ($level === 'ITF' && preg_match('/\b(W\d+)\s*-\s*([^,]+)/u', $title, $m)) {
-            $name = $m[1] . ' ' . Names::title($m[2]);
-        } elseif ($level === 'WTA 125') {
-            $name = Names::title((string) $t['tournamentGroup']['name']);
-            if (! str_contains($name, '125')) {
-                $name .= ' 125';
-            }
-        } else {
-            $name = trim(explode(' - ', $title)[0]) ?: Names::title((string) $t['tournamentGroup']['name']);
-        }
+        $name = TournamentNames::wta($level, (string) ($t['title'] ?? ''), Names::title((string) ($t['city'] ?? '')),
+            (string) ($t['tournamentGroup']['name'] ?? ''), (int) $t['year']);
         $country = $t['country'] ?? null;
         return new CollectedEvent(
-            name: $name . ' ' . $t['year'],
+            name: $name,
             type: 'tournament',
             dateBegin: $t['startDate'] ?? null,
             dateEnd: $t['endDate'] ?? null,

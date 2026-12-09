@@ -10,6 +10,7 @@ use App\Collector\Data\SourceResult;
 use App\Collector\Http\Fetcher;
 use App\Collector\Support\Countries;
 use App\Collector\Support\Score;
+use App\Collector\Support\TournamentNames;
 use Carbon\CarbonImmutable;
 
 /**
@@ -23,6 +24,9 @@ final class TennisExplorerSource implements Source
 
     /** @var array<string, array{name: string, serbian: bool}|null> player slug => full name, country */
     private array $people = [];
+
+    /** @var array<string, array{prize: ?int, gender: string}> tournament page => prize money (USD) and draw */
+    private array $tournaments = [];
 
     public function key(): string { return 'tennisexplorer'; }
     public function label(): string { return 'Tennis Explorer (ATP, WTA, Challenger, ITF)'; }
@@ -73,7 +77,7 @@ final class TennisExplorerSource implements Source
                 $country = Countries::name($row['flag']);
                 $result->addMatch(new CollectedMatch(
                     event: new CollectedEvent(
-                        name: $row['tournament'] . ' ' . substr($row['date'], 0, 4),
+                        name: $this->eventName($http, $row['tournament'], $row['tournamentUrl'], (int) substr($row['date'], 0, 4)),
                         type: 'tournament',
                         county: $country,
                         link: self::BASE . $row['tournamentUrl'],
@@ -161,6 +165,46 @@ final class TennisExplorerSource implements Source
         $country = preg_match('#Country: ([^<]+)#', $html, $c) ? trim($c[1]) : null;
         $name = trim(preg_replace('/\([^)]*\)/', '', html_entity_decode($n[1], ENT_QUOTES, 'UTF-8')));
         return $this->people[$slug] = ['name' => $name, 'serbian' => Countries::isSerbia($country)];
+    }
+
+    /** "Heraklion 13 ITF" -> "ITF W50 Heraklion 2026" (the level comes from the prize money on the tournament page). */
+    public function eventName(Fetcher $http, string $teName, string $tournamentUrl, int $year): string
+    {
+        $info = $this->tournamentInfo($http, $tournamentUrl);
+        return TournamentNames::tennisExplorer($teName, $info['prize'], $info['gender'], $year);
+    }
+
+    /**
+     * Prize money in dollars and the draw from the tournament page header: "(40,000 $, clay, women)".
+     *
+     * @return array{prize: ?int, gender: string}
+     */
+    public function tournamentInfo(Fetcher $http, string $url): array
+    {
+        $path = preg_replace('#^https?://[^/]+#', '', $url);
+        if (isset($this->tournaments[$path])) {
+            return $this->tournaments[$path];
+        }
+        $gender = str_contains($path, 'women') ? 'women' : 'men';
+        $prize = null;
+        try {
+            $html = $http->html(self::BASE . $path);
+            if (preg_match('#<div class="box boxBasic lGray">\(([^)<]*)\)</div>#', $html, $m)) {
+                $parts = array_map('trim', explode(',', preg_replace('/(?<=\d),(?=\d{3}(?!\d))/', '', $m[1])));
+                foreach ($parts as $part) {
+                    if (preg_match('/^([\d.]+)\s*([$€£])?|^([$€£])\s*([\d.]+)/u', $part, $p) && ($p[1] ?? '') . ($p[4] ?? '') !== '') {
+                        $amount = (float) (($p[1] ?? '') !== '' ? $p[1] : $p[4]);
+                        $currency = ($p[2] ?? '') ?: ($p[3] ?? '$');
+                        $prize = (int) round($amount * ['$' => 1, '€' => 1.1, '£' => 1.3][$currency]);
+                    } elseif (in_array(strtolower($part), ['women', 'men'], true)) {
+                        $gender = strtolower($part);
+                    }
+                }
+            }
+        } catch (\Throwable) {
+            // no page: name without the level
+        }
+        return $this->tournaments[$path] = ['prize' => $prize, 'gender' => $gender];
     }
 
     private function winnerWonMoreSets(string $set): bool

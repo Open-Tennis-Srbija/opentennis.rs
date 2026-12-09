@@ -33,6 +33,7 @@ final class CollectedEvent
 
     public function key(): string
     {
-        return mb_strtolower($this->name) . '|' . $this->dateBegin;
+        // Weekly events can share a name; their own page tells them apart.
+        return mb_strtolower($this->name) . '|' . $this->dateBegin . '|' . strtolower((string) $this->link);
     }
 }

@@ -24,6 +24,10 @@
       &.high{
         height: calc(100vh - 101px);
       }
+      // no fixed footer bar on mobile, so reclaim its 50px
+      &.no-mobile-footer{
+        height: calc(100vh - calc(50px + $header-addition));
+      }
       
     }
     .os-scrollbar-track{
