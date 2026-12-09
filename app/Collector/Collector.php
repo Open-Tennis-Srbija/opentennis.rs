@@ -6,6 +6,7 @@ use App\Collector\Contracts\Source;
 use App\Collector\Data\SourceResult;
 use App\Collector\Http\BlockedException;
 use App\Collector\Http\Fetcher;
+use App\Collector\Support\Rankings;
 use App\Mail\CollectorReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,19 @@ final class Collector
             $fixed = \App\Collector\Support\MatchNumbers::renumber()['changed'];
             if ($fixed) {
                 $out("Match numbers put back in date order: {$fixed} changed.");
+            }
+        }
+
+        // Categories 8–10 (ranking lists, ITF tournaments) for everyone, new players included.
+        if (! $dryRun) {
+            try {
+                $lists = Rankings::lists($http);
+                $report->categories = Categories::update([...$lists['atp'], ...$lists['wta']]);
+                if ($report->categories) {
+                    $out('Player categories set: ' . count($report->categories) . '.');
+                }
+            } catch (Throwable $e) {
+                Log::warning('collector categories failed', ['e' => $e]);
             }
         }
 

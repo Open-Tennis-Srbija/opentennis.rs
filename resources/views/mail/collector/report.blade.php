@@ -80,6 +80,22 @@
     <p>Ništa.</p>
 @endforelse
 
+@if(! empty($categories))
+    <h3>Automatski određene kategorije</h3>
+    <p style="margin-top:0;color:#555">
+        10 – igrač je na ATP ili WTA listi · 9 – igrao je seniorski ITF ili profesionalni turnir · 8 – igrao je juniorski ITF turnir.
+        Kategorija se samo povećava, nikad ne smanjuje.
+    </p>
+    <ul>
+        @foreach(array_slice($categories, 0, $maxListed) as $c)
+            <li><a href="{{ url('/' . $c['uri']) }}">{{ $c['name'] }}</a>: {{ $c['old'] }} → <b>{{ $c['new'] }}</b></li>
+        @endforeach
+        @if(count($categories) > $maxListed)
+            <li>… i još {{ count($categories) - $maxListed }} igrača.</li>
+        @endif
+    </ul>
+@endif
+
 <h3>Sajtovi bez novih rezultata</h3>
 @if($groups['nothing'])
     <ul>

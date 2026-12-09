@@ -13,6 +13,9 @@ final class Report
     /** @var array<string, array> */
     public array $sources = [];
 
+    /** @var array<array{name: string, uri: string, old: string, new: string, reason: string}> categories set automatically */
+    public array $categories = [];
+
     public function start(Source $s): void
     {
         $this->sources[$s->key()] = [

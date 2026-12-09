@@ -42,6 +42,7 @@ class CollectorReport extends Mailable
                 'runId' => $this->runId,
                 'totals' => $this->report->totals(),
                 'groups' => $this->report->grouped(),
+                'categories' => $this->report->categories,
             ],
         );
     }
