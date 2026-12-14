@@ -78,6 +78,11 @@
     @endif
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css" />
+    {{-- Header and button fonts (menu, logo text, DODAJ MEČ, promo popup): start downloading
+         them now instead of after the app CSS asks for them. --}}
+    @php $buttonFontUrl = \Illuminate\Support\Facades\Vite::asset('resources/fonts/HelveticaNeueLTProBdEx.woff'); @endphp
+    <link rel="preload" href="{{ $buttonFontUrl }}" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="{{ \Illuminate\Support\Facades\Vite::asset('resources/fonts/helvetica-neue-55/Helvetica-Neue-LT-Pro-53-Extended.otf') }}" as="font" type="font/otf" crossorigin>
     <!-- Google tag (gtag.js) -->
     @php $gaId = env('GOOGLE_ANALYTICS_ID'); @endphp
     @if($gaId)
@@ -97,7 +102,7 @@
     data-offset-top="50" 
     data-offset-top-mobile="50" 
     data-mobile-breakpoint="800" 
-    data-z-index="10" 
+    data-z-index="100" 
     data-placeholder="Pitaj OTS AI" 
     data-placeholder-mobile="Pitaj OTS AI" 
     data-button-color="#ec008c" 
@@ -112,5 +117,122 @@
     @vite('resources/js/app.js')
     @inertia
     @routes
+
+    {{-- Donation promo popup: once per browser session. A cookie without an
+         expiry is dropped when the browser closes, so the next visit shows it
+         again. Lives outside #app, so Inertia page changes never touch it. --}}
+    <div id="promo-popup" role="dialog" aria-modal="true" aria-labelledby="promo-popup-text" data-nosnippet hidden>
+      <div class="promo-popup__body" id="promo-popup-text">
+        <p>Poštovani teniseri,</p>
+        <p>usled katastrofe u Bariču stradao je i <a href="/tereni/umka" target="_blank" rel="noopener">TK Umka</a>.</p>
+        <p>Molimo vas za donaciju u skladu sa mogućnostima.</p>
+        <p>Hvala.</p>
+        <p class="promo-popup__account">160-5100101563564-72</p>
+        <p>Aleksej Radović, Lipik 2, Umka</p>
+      </div>
+      <button type="button" class="promo-popup__close" data-promo-close>Zatvori</button>
+    </div>
+    <style>
+      /* Same face as _fonts.scss, declared here so the popup doesn't wait for the app CSS. */
+      @font-face {
+        font-family: "Helvetica Neue";
+        src: url('{{ $buttonFontUrl }}') format('woff');
+      }
+      /* Fills the screen below the 50px header bar. z-index 99 keeps it under the AI widget
+         (data-z-index 100 above) and the header and its menus (101-102, _header.scss), so
+         they all stay visible and usable; the logo hanging below the bar overlaps the top
+         padding. The bottom padding lifts Zatvori above the AI: its input bar is 90px tall,
+         centred at the bottom above 800px wide (data-mobile-breakpoint); below that it is a
+         72px round button in the bottom right corner. */
+      #promo-popup {
+        position: fixed; top: 50px; right: 0; bottom: 0; left: 0; z-index: 99;
+        display: flex; flex-direction: column; align-items: center; overflow-y: auto;
+        box-sizing: border-box; padding: 50px 24px 114px;
+        background: #fff;
+        text-align: center; color: #222;
+      }
+      #promo-popup[hidden] { display: none; }
+      /* Text and button centred as one block by the auto margins (body's top, button's
+         bottom), which drop to 0 when it doesn't fit, so a short screen scrolls instead of
+         cutting off the top. */
+      .promo-popup__body {
+        margin-top: auto; display: flex; flex-direction: column;
+        max-width: 640px; font-size: 1.25rem; line-height: 1.5;
+        gap: 1.5em; /* one empty line between every block, whatever its own font size */
+      }
+      .promo-popup__body p { margin: 0; }
+      .promo-popup__body a { color: #ec008c; text-decoration: none; }
+      .promo-popup__account { font-weight: 700; font-size: 1.4rem; letter-spacing: .03em; }
+      /* Size and type of the home page "DODAJ MEČ" .hero-button (_home.scss), colours of the
+         gray tournaments .view-btn (_tournaments.scss). 60px above it: twice the gap between
+         the text blocks. */
+      .promo-popup__close {
+        width: 500px; max-width: 100%; height: 50px; padding: 0; margin: 60px 0 auto; flex-shrink: 0;
+        border: 0; border-radius: 0; cursor: pointer;
+        background-color: #f0f0f0; color: #666;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        font-size: 19px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .promo-popup__close:hover { background-color: #00aeef; color: #fff; }
+      @media only screen and (max-width: 800px) {
+        #promo-popup { padding-bottom: 88px; }
+      }
+      @media only screen and (max-width: 768px) {
+        .promo-popup__close { padding-top: 3px; font-size: 16px; }
+      }
+      /* This font reports its height differently on Linux and Windows, so the text sits off
+         centre on some systems. Trimming the line to the capitals (the label is uppercase)
+         centres the letters themselves; browsers without text-box keep the old behaviour. */
+      @supports (text-box: trim-both cap alphabetic) {
+        .promo-popup__close { text-box: trim-both cap alphabetic; padding-top: 0; }
+      }
+    </style>
+    <script>
+      (function () {
+        var popup = document.getElementById('promo-popup');
+        if (!popup || document.cookie.indexOf('promo_popup_seen=1') !== -1) return;
+        var shown = false;
+        function close() {
+          document.cookie = 'promo_popup_seen=1; path=/; SameSite=Lax';
+          popup.hidden = true;
+          document.documentElement.style.overflow = '';
+          document.removeEventListener('keydown', onKey);
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        popup.querySelectorAll('[data-promo-close]').forEach(function (b) { b.addEventListener('click', close); });
+        function show() {
+          if (shown) return; // font and timeout both call this; never reopen after close
+          shown = true;
+          document.addEventListener('keydown', onKey);
+          document.documentElement.style.overflow = 'hidden';
+          popup.hidden = false;
+        }
+        // Show it only once the page around it is finished: the header drawn by the Vue app
+        // with its CSS applied (the bar turns sticky), then the fonts the header and the
+        // button use loaded. Otherwise the popup appears first and the header and fonts pop
+        // in after it. Never wait more than 8 s (a cold dev load can take a while).
+        setTimeout(show, 8000);
+        (function waitForHeader() {
+          if (shown) return;
+          var bar = document.querySelector('.header-wrapper .links-wrapper');
+          if (!bar || getComputedStyle(bar).position !== 'sticky') {
+            requestAnimationFrame(waitForHeader);
+            return;
+          }
+          if (!document.fonts || !document.fonts.load) return show();
+          // Ask for each font the header uses by name: on an empty cache they haven't started
+          // downloading yet, so document.fonts.ready alone would say "done" too early.
+          var fonts = { 'bold 19px "Helvetica Neue"': true };
+          [bar].concat([].slice.call(document.querySelectorAll('.header-wrapper *'))).forEach(function (el) {
+            var cs = getComputedStyle(el);
+            fonts[cs.fontStyle + ' ' + cs.fontWeight + ' 16px ' + cs.fontFamily] = true;
+          });
+          Promise.all(Object.keys(fonts).map(function (f) { return document.fonts.load(f); }))
+            .then(function () { return document.fonts.ready; })
+            .then(function () { requestAnimationFrame(show); }, show);
+        })();
+      })();
+    </script>
 </body>
 </html>

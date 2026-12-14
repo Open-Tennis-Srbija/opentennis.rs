@@ -7,7 +7,7 @@ export const seasons = {
 export const courtTypeTitles = {
     summer: {
         hard: "Otvoren beton",
-        gravel: "Šljaka",
+        gravel: "Otvorena šljaka",
     },
     winter: {
         hard_indoor: "Zatvoren beton",

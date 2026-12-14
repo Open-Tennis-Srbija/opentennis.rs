@@ -10,10 +10,10 @@ const props = defineProps({
     spaceBelow: { type: Boolean, default: true },
 });
 
-// Forms for 1, 2-4 and 5+ courts, e.g. 1 šljaka, 3 šljake, 5 šljaka
+// Forms for 1, 2-4 and 5+ courts, e.g. 1 otvorena šljaka, 3 otvorene šljake, 5 otvorenih šljaka
 const courtTypeTitles = {
     hard: ["otvoren beton", "otvorena betona", "otvorenih betona"],
-    gravel: ["šljaka", "šljake", "šljaka"],
+    gravel: ["otvorena šljaka", "otvorene šljake", "otvorenih šljaka"],
     hard_indoor: ["zatvoren beton", "zatvorena betona", "zatvorenih betona"],
     gravel_indoor: ["zatvorena šljaka", "zatvorene šljake", "zatvorenih šljaka"],
 };

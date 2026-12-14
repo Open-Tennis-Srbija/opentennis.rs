@@ -228,6 +228,21 @@ final class Importer
         if (! $wordsA || ! $wordsB) {
             return false;
         }
+        // A name that is only the town ("ITF MT200 Beograd" -> "beograd") is not the same tournament as one with
+        // a name of its own in that town ("OP Beograda U14 Gazela TK"), even though "beograd" is inside it.
+        $townWords = array_filter(explode(' ', Names::key(implode(' ', array_filter([$countyA, $countyB], fn ($c) => $c && $c !== '?')))),
+            fn ($w) => strlen($w) >= 4);
+        $onlyTown = fn (array $words) => $townWords && ! array_filter($words, function ($w) use ($townWords) {
+            foreach ($townWords as $t) {
+                if (str_starts_with($w, $t) && strlen($w) - strlen($t) <= 2) {
+                    return false; // "beograd", "beograda"
+                }
+            }
+            return true;
+        });
+        if ($onlyTown($wordsA) !== $onlyTown($wordsB)) {
+            return false;
+        }
         $common = count(array_intersect($wordsA, $wordsB));
         $union = count(array_unique([...$wordsA, ...$wordsB]));
         if ($common / $union >= 0.4) {
