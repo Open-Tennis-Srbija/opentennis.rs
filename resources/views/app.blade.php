@@ -118,9 +118,9 @@
     @inertia
     @routes
 
-    {{-- Donation promo popup: once per browser session. A cookie without an
-         expiry is dropped when the browser closes, so the next visit shows it
-         again. Lives outside #app, so Inertia page changes never touch it. --}}
+    {{-- Donation promo popup: once per visit. The visit lasts while at least one tab of
+         the site is open; closing them all and coming back shows it again (see the script
+         below). Lives outside #app, so Inertia page changes never touch it. --}}
     <div id="promo-popup" role="dialog" aria-modal="true" aria-labelledby="promo-popup-text" data-nosnippet hidden>
       <div class="promo-popup__body" id="promo-popup-text">
         <p>Poštovani teniseri,</p>
@@ -179,7 +179,9 @@
         #promo-popup { padding-bottom: 88px; }
       }
       @media only screen and (max-width: 768px) {
-        .promo-popup__close { padding-top: 3px; font-size: 16px; }
+        .promo-popup__body { font-size: 1rem; }
+        .promo-popup__account { font-size: 1.15rem; }
+        .promo-popup__close { padding-top: 3px; font-size: 16px; margin-top: 48px; } /* 2x the 24px gap */
       }
       /* This font reports its height differently on Linux and Windows, so the text sits off
          centre on some systems. Trimming the line to the capitals (the label is uppercase)
@@ -191,10 +193,58 @@
     <script>
       (function () {
         var popup = document.getElementById('promo-popup');
-        if (!popup || document.cookie.indexOf('promo_popup_seen=1') !== -1) return;
+        if (!popup) return;
+
+        // A visit lasts while at least one tab of the site is open. Each tab keeps a
+        // heartbeat in localStorage (shared by all tabs) and removes it when it closes; a
+        // page that finds no other live tab starts a new visit, which shows the popup again.
+        // Reloads and full page loads in the same tab carry on the visit: the tab notes in
+        // sessionStorage (its own) when it left, and a page loaded within seconds of that is
+        // the same tab moving on. A tab that crashed without removing its heartbeat stops
+        // counting once the heartbeat is 2 minutes old (background tabs beat about once a
+        // minute at worst). Without localStorage (blocked, private modes) it shows every page.
+        var TABS = 'promo_popup_tabs', SEEN = 'promo_popup_seen', LEFT = 'promo_popup_left';
+        var STALE = 120000, BEAT = 5000, CARRY_ON = 10000;
+        var tabId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        var seen = false;
+        try {
+          var readTabs = function () {
+            try { return JSON.parse(localStorage.getItem(TABS)) || {}; } catch (e) { return {}; }
+          };
+          var beat = function (remove) {
+            var tabs = readTabs(), now = Date.now();
+            for (var id in tabs) if (now - tabs[id] > STALE) delete tabs[id];
+            if (remove) delete tabs[tabId]; else tabs[tabId] = now;
+            localStorage.setItem(TABS, JSON.stringify(tabs));
+          };
+          var left = +sessionStorage.getItem(LEFT) || 0;
+          sessionStorage.removeItem(LEFT);
+          var tabs = readTabs(), now = Date.now(), live = now - left < CARRY_ON;
+          for (var id in tabs) if (now - tabs[id] <= STALE) live = true;
+          if (!live) localStorage.removeItem(SEEN);
+          seen = localStorage.getItem(SEEN) === '1';
+          beat();
+          setInterval(beat, BEAT);
+          window.addEventListener('pagehide', function () {
+            beat(true);
+            sessionStorage.setItem(LEFT, String(Date.now()));
+          });
+          // Back/forward cache: the page comes back without loading again
+          window.addEventListener('pageshow', function (e) {
+            if (e.persisted) { sessionStorage.removeItem(LEFT); beat(); }
+          });
+          // Closed in another tab: close it here too
+          window.addEventListener('storage', function (e) {
+            if (e.key === SEEN && e.newValue === '1' && !popup.hidden) close(true);
+          });
+        } catch (e) {}
+        if (seen) return;
+
         var shown = false;
-        function close() {
-          document.cookie = 'promo_popup_seen=1; path=/; SameSite=Lax';
+        function close(fromOtherTab) {
+          if (fromOtherTab !== true) {
+            try { localStorage.setItem(SEEN, '1'); } catch (e) {}
+          }
           popup.hidden = true;
           document.documentElement.style.overflow = '';
           document.removeEventListener('keydown', onKey);
@@ -204,6 +254,7 @@
         function show() {
           if (shown) return; // font and timeout both call this; never reopen after close
           shown = true;
+          try { if (localStorage.getItem(SEEN) === '1') return; } catch (e) {} // closed in another tab meanwhile
           document.addEventListener('keydown', onKey);
           document.documentElement.style.overflow = 'hidden';
           popup.hidden = false;

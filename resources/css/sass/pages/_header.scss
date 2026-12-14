@@ -454,7 +454,8 @@
     z-index: 101;
     position: fixed;
     top: 50px;
-    height: calc(100vh - 100px);
+    // Down to the bottom of the screen: the mobile footer it used to leave 50px for is hidden
+    bottom: 0;
     width: 100%;
     background: white;
     transition: 0.3s ease-out;
