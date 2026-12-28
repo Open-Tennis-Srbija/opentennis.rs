@@ -255,7 +255,7 @@ const getRandomWidth = () => {
                     </div>
                 </div>
             </template>
-            <CourtTypes title="tereni" :counts="court.court_types" />
+            <CourtTypes :title="court.season === 'winter' ? 'zimski tereni' : 'letnji tereni'" :counts="court.court_types" />
             <h2 class="summary-title">Statistika</h2>
             <div class="summary player two">
                 <div class="summary-item">

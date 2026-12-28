@@ -117,6 +117,9 @@
     @inertia
     @routes
 
+    {{-- Turned off, kept for the next promo: put in the new text and set this to true. --}}
+    @php $promoPopupEnabled = false; @endphp
+    @if($promoPopupEnabled)
     {{-- Donation promo popup: once per visit. The visit lasts while at least one tab of
          the site is open; closing them all and coming back shows it again (see the script
          below). Lives outside #app, so Inertia page changes never touch it. --}}
@@ -284,5 +287,6 @@
         })();
       })();
     </script>
+    @endif
 </body>
 </html>
