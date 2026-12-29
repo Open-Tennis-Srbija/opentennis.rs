@@ -10,6 +10,10 @@ import { useLazyList } from '../../composables/useLazyList';
 
 const utl = utils;
 
+const props = defineProps({ season: String });
+// The prices listed are the current season's
+const pricesTitle = computed(() => props.season === 'winter' ? 'zimske cene RSD' : 'letnje cene RSD');
+
 const isClient = ref(false);
 
 
@@ -122,7 +126,7 @@ const courtsText = computed(() => {
       <div id="desktop">
         <div class="rankings-header" :style="{ top: 200 - topOffset + 'px' }">
           <div class="name">teren</div>
-          <div class="total-matches prices-header">cene RSD<span class="prices-sub">(početak / kraj / vikend)</span></div>
+          <div class="total-matches prices-header">{{ pricesTitle }}<span class="prices-sub">(početak / kraj / vikend)</span></div>
           <div class="total-matches">mečevi</div>
           <div class="total-matches">teniseri</div>
           <div class="total-matches">opština / država</div>
@@ -184,7 +188,7 @@ const courtsText = computed(() => {
       <div id="desktop">
       <div class="rankings-header" :style="{ top: 200 - topOffset + 'px' }">
         <div class="name sortable" :class="{ active: sortKey === 'name', asc: sortKey === 'name' && sortDir === 'asc' }" @click="toggleSort('name')"><span class="sort-label">teren</span></div>
-        <div class="total-matches sortable prices-header" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="prices-label">cene RSD</span><span class="prices-sub">(početak / kraj / vikend)</span></div>
+        <div class="total-matches sortable prices-header" :class="{ active: sortKey === 'price', asc: sortKey === 'price' && sortDir === 'asc' }" @click="toggleSort('price')"><span class="prices-label">{{ pricesTitle }}</span><span class="prices-sub">(početak / kraj / vikend)</span></div>
         <div class="total-matches sortable" :class="{ active: sortKey === 'matches_number', asc: sortKey === 'matches_number' && sortDir === 'asc' }" @click="toggleSort('matches_number')"><span class="sort-label">mečevi</span></div>
         <div class="total-matches sortable" :class="{ active: sortKey === 'player_number', asc: sortKey === 'player_number' && sortDir === 'asc' }" @click="toggleSort('player_number')"><span class="sort-label">teniseri</span></div>
         <div class="total-matches sortable" :class="{ active: sortKey === 'county', asc: sortKey === 'county' && sortDir === 'asc' }" @click="toggleSort('county')"><span class="sort-label">opština / država</span></div>
@@ -238,7 +242,7 @@ const courtsText = computed(() => {
         <div class="name helvetica text-align-center"><Link prefetch="false" :href="`/tereni/${court.uri}`">{{court.name}}</Link></div>
         <div class="info one" v-if="court.prices">
           <div class="info-wrapp">
-            <div class="sup prices-sup">cene RSD<br>(početak / kraj / vikend)</div>
+            <div class="sup prices-sup">{{ pricesTitle }}<br>(početak / kraj / vikend)</div>
             <!-- One span, .text lays out its children as a column -->
             <div class="text"><span>
               <template v-for="(price, i) in formatPrices(court.prices)" :key="i"><span v-if="i" class="price-slash"> / </span>{{ price }}</template>

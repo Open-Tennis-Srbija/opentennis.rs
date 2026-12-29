@@ -246,7 +246,7 @@ const getRandomWidth = () => {
 
         <div class="dashboard-wrapper">
             <template v-if="prices.length > 0">
-                <h2 class="summary-title">Cene RSD</h2>
+                <h2 class="summary-title">{{ court.season === 'winter' ? 'zimske cene RSD' : 'letnje cene RSD' }}</h2>
                 <!-- Columns follow how many items there are: one is full width, two split 50/50 -->
                 <div class="summary player three prices" :style="{ gridTemplateColumns: `repeat(${prices.length}, 1fr)` }">
                     <div class="summary-item" v-for="price in prices" :key="price.key">

@@ -81,6 +81,7 @@ class StaticController extends Controller
         
         return Inertia::render('courts/Courts', [
             'seo' => $seoData,
+            'season' => Court::currentSeason(),
         ]);
     }
     
